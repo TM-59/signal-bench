@@ -1,0 +1,49 @@
+# Theory handbook
+
+Why the models are correct, from the repository alone: every law and formula the code relies on, each stated in Markdown **with a figure**, its assumptions, a derivation outline or a reference, the place in the code that implements it, and the test that checks it numerically within a stated tolerance.
+
+- Conventions: a tone of frequency $f \ge 0$ (Hz) and phase $\varphi$ is $x(t) = \cos(2\pi f t + \varphi)$; sampling at $f_s$ gives $x_i = x(i / f_s)$, $i = 0, \dots, n - 1$. The discrete Fourier transform (DFT) is $X_k = \sum_{i=0}^{n-1} x_i\, e^{-2\pi \mathrm{i}\, k i / n}$, and bin $k$ sits at the frequency $k f_s / n$; for a real signal only $k = 0, \dots, n/2$ carry information. One bin is $f_s / n$.
+- The reference values are written out in the tests independently of `src/sampling.c`: the folding of $f$ into $[0, f_s/2]$ as $r = f \bmod f_s$, then $\min(r, f_s - r)$, and the DFT as the plain sum above.
+- Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+
+## Pages
+
+1. [Sampling theorem and aliasing](01-sampling-aliasing.md) — where a sampled tone appears in the spectrum, why its samples cannot be told from those of its alias, and the spectrum used to measure it
+
+## How the pieces depend on each other
+
+```mermaid
+flowchart TD
+    S03["S03 the FFT equals the DFT; Parseval"] --> S01["S01 a tone at f shows its peak at |f - k f_s|, k the integer nearest f / f_s"]
+    S02["S02 the samples of f and of its alias coincide"] --> S01
+    S03 --> S02
+```
+
+## Coverage: statement → page → figure → code → test
+
+| ID | Statement | Page | Figure | Code | Test |
+|---|---|---|---|---|---|
+| S01 | Sampled at $f_s$, a tone of frequency $f$ appears at the alias frequency $f_a = \lvert f - k f_s \rvert$, $k$ the integer nearest $f / f_s$, which lies in $[0, f_s/2]$; a tone below $f_s / 2$ keeps its frequency, and the spectral peak of the samples sits at $f_a$ | [1](01-sampling-aliasing.md) | `figures/folding.svg` | `src/sampling.c#alias_frequency`, `src/sampling.c#sample_tone`, `src/sampling.c#spectrum` | `tests/test_sampling.c#test_alias_on_bins` |
+| S02 | The samples of $\cos(2\pi f t + \varphi)$ equal those of $\cos(2\pi f_a t \pm \varphi)$ (the sign of $f - k f_s$), so no processing of the samples can tell the two apart; with a Hann window and a parabola through the log magnitudes, the measured peak of a tone between bins lies within 0.05 bin of $f_a$ | [1](01-sampling-aliasing.md) | `figures/samples.svg` | `src/sampling.c#sample_tone`, `src/sampling.c#peak_frequency` | `tests/test_sampling.c#test_samples_coincide`, `tests/test_sampling.c#test_peak_off_bins` |
+| S03 | The radix-2 fast Fourier transform gives the DFT sums, and Parseval's theorem $\sum_i x_i^2 = \frac{1}{n} \sum_{k=0}^{n-1} \lvert X_k \rvert^2$ holds | [1](01-sampling-aliasing.md) | `figures/spectrum.svg` | `src/sampling.c#spectrum` | `tests/test_sampling.c#test_fft_matches_dft`, `tests/test_sampling.c#test_rejects_bad_input` |
+
+## Checks and tolerances
+
+The test signal is sampled at $f_s = 1024$ Hz with $n = 1024$ samples, so one bin is 1 Hz, and the phase is $\varphi = 0.3$ rad. Every output starts filled with NaN, a value that is not a number counts as a failure, and every comparison needs all its values finite and all its tones compared.
+
+| Test | What is compared | Tolerance |
+|---|---|---|
+| `test_alias_on_bins` | every whole-hertz tone from 0 to 3072 Hz ($3 f_s$, 3073 tones): `alias_frequency` against the folding written in the test, and the frequency of the largest bin of `spectrum` against it; all 3073 compared | 10⁻⁹ Hz (the folding of whole numbers is exact); exact bin |
+| `test_samples_coincide` | 400 tones between 0 and $3 f_s$, not on bins: the 1024 samples of each against $\cos(2\pi f_a i / f_s \pm \varphi)$ evaluated in the test; all 400 compared | 10⁻⁹ (rounding of an argument up to about $2 \times 10^{4}$ rad) |
+| `test_peak_off_bins` | the same 400 tones, those whose alias lies at least 4 bins from 0 and from $f_s / 2$: `peak_frequency` against $f_a$; at least 380 compared | 0.05 bin (the interpolation bias of the Hann window is at most 0.016 bin) |
+| `test_fft_matches_dft` | 20 seeded random signals of $n = 8$, 64 and 1024: $\max_k \lvert X_k - X_k^\text{DFT} \rvert$ over $\max_k \lvert X_k^\text{DFT} \rvert$, and Parseval's theorem relative to $\sum_i x_i^2$; all 60 compared | 10⁻¹²; 10⁻¹² |
+| `test_rejects_bad_input` | `alias_frequency` gives NaN for $f_s \le 0$, $f < 0$ and a NaN argument; `sample_tone` and `spectrum` return $-1$ for $n < 2$ (spectrum) or $n < 1$ (tone), $n = 1000$ (not a power of two), $f_s \le 0$; `peak_frequency` gives NaN for $n = 1000$; and the valid calls of the other tests succeed | exact |
+
+## Public functions that state no law
+
+These are plumbing; they appear here so that the check can tell "not a law" from "forgotten".
+
+| Function | What it is |
+|---|---|
+| `src/svg.c#svg_plot` | writes the line and point charts of this handbook (`make theory-figs`) |
