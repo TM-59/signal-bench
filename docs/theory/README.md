@@ -38,7 +38,7 @@ The test signal is sampled at $f_s = 1024$ Hz with $n = 1024$ samples, so one bi
 | `test_samples_coincide` | 400 tones between 0 and $3 f_s$, not on bins: the 1024 samples of each against $\cos(2\pi f_a i / f_s \pm \varphi)$ evaluated in the test; all 400 compared | 10⁻⁹ (rounding of an argument up to about $2 \times 10^{4}$ rad) |
 | `test_peak_off_bins` | the same 400 tones, those whose alias lies at least 4 bins from 0 and from $f_s / 2$: `peak_frequency` against $f_a$; at least 380 compared | 0.05 bin (the interpolation bias of the Hann window is at most 0.016 bin) |
 | `test_fft_matches_dft` | 20 seeded random signals of $n = 8$, 64 and 1024: $\max_k \lvert X_k - X_k^\text{DFT} \rvert$ over $\max_k \lvert X_k^\text{DFT} \rvert$, and Parseval's theorem relative to $\sum_i x_i^2$; all 60 compared | 10⁻¹²; 10⁻¹² |
-| `test_rejects_bad_input` | `alias_frequency` gives NaN for $f_s \le 0$, $f < 0$ and a NaN argument; `sample_tone` and `spectrum` return $-1$ for $n < 2$ (spectrum) or $n < 1$ (tone), $n = 1000$ (not a power of two), $f_s \le 0$; `peak_frequency` gives NaN for $n = 1000$; and the valid calls of the other tests succeed | exact |
+| `test_rejects_bad_input` | `alias_frequency` gives NaN for $f_s = 0$, $f_s < 0$, $f < 0$ and a NaN frequency; `sample_tone` returns $-1$ for $n = 0$, $f_s = 0$ and $f < 0$; `spectrum` returns $-1$ for $n = 1$ and $n = 1000$ (not a power of two); `peak_frequency` gives NaN for $n = 1000$ (10 bad calls); and five valid calls (the alias of 700 Hz is 324 Hz, a tone, spectra of 1024 and 2 samples, the peak of the 700 Hz tone at 324 Hz within 10⁻⁹ Hz) succeed | exact |
 
 ## Public functions that state no law
 
