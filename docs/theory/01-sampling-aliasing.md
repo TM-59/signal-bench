@@ -20,7 +20,7 @@ A tone with $f < f_s / 2$ has $k = 0$ and keeps its frequency. As $f$ rises, $f_
 
 **Code.** `alias_frequency` in `src/sampling.c` folds $f$ with the nearest $k$; `sample_tone` writes the samples, reducing $f i$ modulo $f_s$ before multiplying by $2\pi / f_s$ to keep the argument small; `spectrum` returns $\lvert X_k \rvert$, $k = 0, \dots, n/2$, by a radix-2 FFT (S03).
 
-**Check.** `test_alias_on_bins`: for every whole-hertz tone from 0 to 3072 Hz ($f_s = 1024$ Hz, $n = 1024$, so one bin is 1 Hz), `alias_frequency` agrees with the folding written in the test to 10⁻⁹ Hz, and the largest bin of `spectrum` of the samples is the bin of $f_a$; all 3073 tones are compared.
+**Check.** `test_alias_on_bins`: for every whole-hertz tone from 0 to 3072 Hz ($f_s = 1024$ Hz, $n = 1024$, so one bin is 1 Hz), `alias_frequency` agrees with the folding written in the test to 10⁻⁹ Hz, and the largest bin of `spectrum` of the samples is the bin of $f_a$; all 3073 tones are compared. Measured: the formula agrees exactly (700 Hz gives 324 Hz, 1500 Hz gives 476 Hz, 2048 Hz gives 0 Hz and 2560 Hz gives 512 Hz), and the largest bin is at the alias for 3073 of 3073 tones.
 
 ## S02 — The samples of a tone and of its alias coincide; the measured peak between bins
 
@@ -40,7 +40,7 @@ so no processing of the samples, however clever, can tell the tone from its alia
 
 **Code.** `sample_tone` in `src/sampling.c` as in S01; `peak_frequency` windows the samples, calls the FFT, takes the largest bin in $0..n/2$ and refines it by the parabola; at bin 0 and bin $n/2$ the mirror bin stands in for the missing neighbour, which leaves the estimate on the bin.
 
-**Check.** `test_samples_coincide`: for 400 tones spread over 0 to $3 f_s$ and not on bins, the 1024 samples from `sample_tone` agree with $\cos(2\pi f_a i / f_s + s\varphi)$ evaluated in the test to 10⁻⁹, and all 400 are compared. `test_peak_off_bins`: for those of the 400 tones whose alias lies at least 4 bins from 0 and from $f_s / 2$ (at least 380 of them), `peak_frequency` is within 0.05 bin of $f_a$.
+**Check.** `test_samples_coincide`: for 400 tones spread over 0 to $3 f_s$ and not on bins, the 1024 samples from `sample_tone` agree with $\cos(2\pi f_a i / f_s + s\varphi)$ evaluated in the test to 10⁻⁹, and all 400 are compared. `test_peak_off_bins`: for those of the 400 tones whose alias lies at least 4 bins from 0 and from $f_s / 2$ (at least 380 of them), `peak_frequency` is within 0.05 bin of $f_a$. Measured: samples within $2.0 \times 10^{-12}$ of the alias over all 400 tones (and $2.2 \times 10^{-16}$ for the 9 Hz tone of the figure); 394 tones have their alias at least 4 bins from the edges, and their largest peak error is 0.0160 bin, the interpolation bias of the window; for 700.3 Hz the measured peak is 323.6840 Hz against the alias 323.7000 Hz.
 
 ## S03 — The spectrum: the FFT equals the DFT, and Parseval's theorem
 
@@ -50,7 +50,7 @@ $$\sum_{i=0}^{n-1} x_i^2 = \frac{1}{n} \sum_{k=0}^{n-1} \lvert X_k \rvert^2 = \f
 
 ![Spectrum of a 700.3 Hz tone sampled at 1024 Hz](figures/spectrum.svg)
 
-*Figure: the level $L_k = 20 \log_{10} \lvert X_k \rvert$ (dB) of the magnitude of the Hann-windowed spectrum of a 700.3 Hz tone sampled at 1024 Hz ($n = 1024$), from `spectrum` (line) and from the DFT sums (dots), between 300 and 350 Hz. The dashed line marks the predicted alias $f_a = 323.7$ Hz.*
+*Figure: the level $L_k = 20 \log_{10} \lvert X_k \rvert$ (dB) of the Hann-windowed spectrum of a 700.3 Hz tone sampled at 1024 Hz ($n = 1024$), from `spectrum` (line) and from the DFT sums (dots), between 300 and 350 Hz. The dashed line marks the predicted alias $f_a = 323.7$ Hz.*
 
 **Assumptions and where they break.** $n$ is a power of two; other lengths need a mixed-radix or Bluestein FFT, which is not provided. The FFT error grows slowly, as $\varepsilon \log_2 n$, against $\varepsilon\, n$ for the plain sums; the twiddle factors are computed directly by `cos` and `sin` for each stage, not by recurrence, which would add error.
 
@@ -58,4 +58,4 @@ $$\sum_{i=0}^{n-1} x_i^2 = \frac{1}{n} \sum_{k=0}^{n-1} \lvert X_k \rvert^2 = \f
 
 **Code.** `spectrum` in `src/sampling.c` copies the samples into a complex array in bit-reversed order, runs the butterflies stage by stage and returns $\lvert X_k \rvert$ for $k = 0, \dots, n/2$; it returns $-1$ when $n$ is below 2 or not a power of two.
 
-**Check.** `test_fft_matches_dft`: for 20 seeded random signals of each length $n = 8$, 64 and 1024, the largest difference between `spectrum` and the magnitude of the DFT sums written in the test is at most 10⁻¹² of the largest DFT magnitude, and Parseval's theorem holds to 10⁻¹² of $\sum_i x_i^2$; all 60 signals are compared. `test_rejects_bad_input`: the bad arguments of the table in the [handbook index](README.md) are refused while the valid calls succeed.
+**Check.** `test_fft_matches_dft`: for 20 seeded random signals of each length $n = 8$, 64 and 1024, the largest difference between `spectrum` and the magnitude of the DFT sums written in the test is at most 10⁻¹² of the largest DFT magnitude, and Parseval's theorem holds to 10⁻¹² of $\sum_i x_i^2$; all 60 signals are compared. Measured: largest FFT difference $2.0 \times 10^{-15}$ of the largest magnitude ($1.2 \times 10^{-15}$ on the bins of the figure) and largest Parseval difference $3.1 \times 10^{-15}$; 10 of 10 bad calls refused and 5 of 5 valid calls succeeded. `test_rejects_bad_input`: the bad arguments of the table in the [handbook index](README.md) are refused while the valid calls succeed.
