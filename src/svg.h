@@ -5,7 +5,7 @@
 enum { SVG_LINE = 0, SVG_DOTS = 1, SVG_LINE_DOTS = 2 };
 
 typedef struct {
-    const char *name;  /* legend text */
+    const char *name;  /* legend text; NULL leaves the series out of the legend */
     const double *x;   /* count abscissae */
     const double *y;   /* count ordinates */
     int count;

@@ -1,21 +1,22 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every sample, spectrum and peak is computed by src/sampling.c; nothing is drawn by hand. */
+ * Everything is computed by the models in src/; nothing is drawn by hand. */
 #include "../src/sampling.h"
 #include "../src/svg.h"
+#include "figs.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 
 static const double FS = 1024.0, PHASE = 0.3, PI = 3.14159265358979323846;
 
 enum { N = 1024 };
 
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -71,7 +72,7 @@ static int folding(void)
                    {"largest bin of the spectrum", dx, dy, ND, "#d62728", SVG_DOTS}};
     Chart ch = {"Apparent frequency against the frequency of the tone", "tone frequency f (Hz)",
                 "alias frequency (Hz)", 0, 3072, 0, 768, "f_s / 2", 512, 6};
-    return svg_plot(path("folding.svg"), &ch, s, 2);
+    return svg_plot(fig_path("folding.svg"), &ch, s, 2);
 }
 
 /* S02: a 9 Hz tone and its 1 Hz alias, and the samples at 10 Hz on both. */
@@ -100,7 +101,7 @@ static int samples(void)
                    {"samples at f_s = 10 Hz", ts, xs, NS, "#d62728", SVG_DOTS}};
     Chart ch = {"A 9 Hz tone and its 1 Hz alias sampled at 10 Hz", "time (s)", "x(t)", 0, 1, -2,
                 3, NULL, 0, 5};
-    return svg_plot(path("samples.svg"), &ch, s, 3);
+    return svg_plot(fig_path("samples.svg"), &ch, s, 3);
 }
 
 /* S03: the Hann-windowed spectrum of 700.3 Hz from the FFT and from the DFT sums. */
@@ -142,7 +143,7 @@ static int spectrum_figure(void)
                    {"DFT sums", fx, dy, HI - LO + 1, "#d62728", SVG_DOTS}};
     Chart ch = {"Spectrum of a 700.3 Hz tone sampled at 1024 Hz", "frequency (Hz)",
                 "level (dB)", LO, HI, -75, 50, "alias 323.7 Hz", fa, 5};
-    return svg_plot(path("spectrum.svg"), &ch, s, 2);
+    return svg_plot(fig_path("spectrum.svg"), &ch, s, 2);
 }
 
 int main(int argc, char **argv)
@@ -152,7 +153,7 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
@@ -160,7 +161,7 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nf_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 "
                     "rad unless stated.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = folding() | samples() | spectrum_figure();
+    int bad = folding() | samples() | spectrum_figure() | figs_fir() | figs_iir() | figs_window() | figs_modulation() | figs_qam();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
