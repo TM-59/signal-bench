@@ -26,11 +26,26 @@ What `make test` compares with theory (measured on the current code; $f_s = 1024
 | The same signals: Parseval's theorem | largest difference $3.1 \times 10^{-15}$ | $\sum_i x_i^2 = \frac{1}{n} \sum_k \lvert X_k \rvert^2$ | 10⁻¹² |
 | Bad arguments | 10 of 10 refused, 5 of 5 valid calls succeeded | refused | exact |
 
+### FIR filters by windowing
+
+`fir_lowpass` cuts the endless response of the ideal low-pass off with a rectangular, Hann, Hamming or Blackman window, and `fir_amplitude` evaluates the result; the ripple is a property of the window and the transition shrinks as one over the order ([src/fir.c](src/fir.c), theory in [docs/theory/02-fir-windowing.md](docs/theory/02-fir-windowing.md)).
+
+![Amplitude of low-pass filters of order 100 by four windows](docs/theory/figures/fir-response.svg)
+
+| Window | Least attenuation of 9 designs | Table | Transition width times the order | Limit of a long filter |
+|---|---|---|---|---|
+| rectangular | 20.86 dB | 21 dB | 0.9219 | 0.9219 |
+| Hann | 43.94 dB | 44 dB | 3.1240 | 3.1240 |
+| Hamming | 53.86 dB | 53 dB | 3.3297 | 3.3297 |
+| Blackman | 75.27 dB | 74 dB | 5.5869 | 5.5869 |
+
+The test asks for the table's attenuation less 0.5 dB for its rounding, and for the width within 1 %.
+
 ## Running
 
 ```sh
 make               # build the tests and the figure generator
-make test          # the models against theory (under a second)
+make test          # the models against theory (a few seconds)
 make check         # build, tests and the theory handbook check
 make theory-figs   # regenerate docs/theory/figures and values.md
 make theory-check  # docs/theory against the code

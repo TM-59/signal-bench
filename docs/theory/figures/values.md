@@ -10,3 +10,10 @@ f_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 rad unless stated.
 | folding.svg | examples | 700 Hz -> 324 Hz, 1500 Hz -> 476 Hz, 2048 Hz -> 0 Hz, 2560 Hz -> 512 Hz |
 | samples.svg | 9 Hz tone sampled at 10 Hz against the 1 Hz tone at the same instants | largest difference 2.2e-16 |
 | spectrum.svg | 700.3 Hz, Hann window, bins 300 to 350 | FFT against DFT sums 1.2e-15 of the largest magnitude; peak_frequency 323.6840 Hz against the alias 323.7000 Hz (0.0160 bin) |
+| fir-response.svg | rectangular window, M = 100, f_c = 0.25 | amplitude at f_c 0.500000000; largest amplitude from 0.28 to 0.40: -29.56 dB |
+| fir-response.svg | Hann window, M = 100, f_c = 0.25 | amplitude at f_c 0.500000000; largest amplitude from 0.28 to 0.40: -54.63 dB |
+| fir-response.svg | Hamming window, M = 100, f_c = 0.25 | amplitude at f_c 0.500000000; largest amplitude from 0.28 to 0.40: -57.71 dB |
+| fir-response.svg | Blackman window, M = 100, f_c = 0.25 | amplitude at f_c 0.500000000; largest amplitude from 0.28 to 0.40: -75.28 dB |
+| fir-edge.svg | rectangular window, M = 40 | overshoot 0.08991 |
+| fir-edge.svg | rectangular window, M = 80 | overshoot 0.08959 |
+| fir-edge.svg | rectangular window, M = 160 | overshoot 0.08951 |

@@ -1,6 +1,6 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every sample, spectrum and peak is computed by src/sampling.c; nothing is drawn by hand. */
+ * Everything is computed by the models in src/; nothing is drawn by hand. */
 #include "../src/sampling.h"
 #include "../src/svg.h"
 #include "figs.h"
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nf_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 "
                     "rad unless stated.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = folding() | samples() | spectrum_figure();
+    int bad = folding() | samples() | spectrum_figure() | figs_fir();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;

@@ -31,7 +31,7 @@ which does not contain $M$. The largest error $\delta$ is therefore a property o
 
 **Code.** `fir_lowpass` in `src/fir.c` fills $h$ with the window of `window_fill` in `src/window.c`; `fir_amplitude` sums $A(f)$.
 
-**Check.** The edges of the bands are the points $f_c \pm u_\delta / M$ of S05. `test_fir_meets_specification`: for four windows, $M = 100, 200, 400$ and $f_c = 0.2, 0.25, 0.3$ (36 filters) the largest deviation in both bands, on 64 points per $1/M$, is below the attenuation of the table, less 0.5 dB for its rounding to whole decibels. `test_fir_ripple_limit`: for $M = 400$, $f_c = 0.25$ the deviations of both bands are $\delta$ of the limit within 0.5 dB, $\operatorname{Si}$ integrated by Simpson's rule in the test. `test_fir_symmetry_and_refusals`: $h$ is symmetric to the last bit; bad orders, cutoffs and windows are refused.
+**Check.** The edges of the bands are the points $f_c \pm u_\delta / M$ of S05. `test_fir_meets_specification`: for four windows, $M = 100, 200, 400$ and $f_c = 0.2, 0.25, 0.3$ (36 filters) the largest deviation in both bands, on 64 points per $1/M$, is below the attenuation of the table, less 0.5 dB for its rounding to whole decibels. `test_fir_ripple_limit`: for $M = 400$, $f_c = 0.25$ the deviations of both bands are $\delta$ of the limit within 0.5 dB, $\operatorname{Si}$ integrated by Simpson's rule in the test. `test_fir_symmetry_and_refusals`: $h$ is symmetric to the last bit; bad orders, cutoffs and windows are refused. Measured: least attenuation 20.86, 43.94, 53.86 and 75.27 dB; for $M = 400$ both bands within 0.003 dB of the limit.
 
 ## S05 — The transition is as wide as the window allows, and shrinks as 1/M
 
@@ -39,10 +39,10 @@ which does not contain $M$. The largest error $\delta$ is therefore a property o
 
 | Window | $2u_\delta$ | textbook table |
 |---|---|---|
-| rectangular | 0.96 | 0.9 |
-| Hann | 3.16 | 3.1 |
-| Hamming | 3.36 | 3.3 |
-| Blackman | 5.60 | 5.5 |
+| rectangular | 0.922 | 0.9 |
+| Hann | 3.124 | 3.1 |
+| Hamming | 3.330 | 3.3 |
+| Blackman | 5.587 | 5.5 |
 
 The order for a wanted width follows: $M = 2u_\delta / \Delta f$.
 
@@ -56,4 +56,4 @@ The order for a wanted width follows: $M = 2u_\delta / \Delta f$.
 
 **Code.** `fir_lowpass` and `fir_amplitude` in `src/fir.c`.
 
-**Check.** `test_fir_transition_width`: for $M = 400$ the measured width times $M$ is $2u_\delta$ within 1 % and the table's value within 0.15; $A(f_c) = \frac12$ within 0.003 for $M = 100, 200, 400$.
+**Check.** `test_fir_transition_width`: for $M = 400$ the measured width times $M$ is $2u_\delta$ within 1 % and the table's value within 0.15; $A(f_c) = \frac12$ within 0.003 for $M = 100, 200, 400$. Measured: 0.9219, 3.1240, 3.3297 and 5.5869, within $7.4 \times 10^{-6}$ (relative) of the limit and at most 0.087 from the table; $A(f_c) = \frac12$ to rounding, which the symmetry of $f_c = \frac14$ makes exact.
