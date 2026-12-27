@@ -4,7 +4,7 @@ LDLIBS  += -lm
 PYTHON  ?= python3
 
 # Each model is src/<model>.c with tests/test_<model>.c.
-MODELS  := sampling fir iir window modulation
+MODELS  := sampling fir iir window modulation qam
 SRC     := $(MODELS:%=src/%.c)
 TESTS   := $(MODELS:%=test_%)
 HEADERS := $(wildcard src/*.h)
