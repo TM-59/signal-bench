@@ -26,11 +26,39 @@ What `make test` compares with theory (measured on the current code; $f_s = 1024
 | The same signals: Parseval's theorem | largest difference $3.1 \times 10^{-15}$ | $\sum_i x_i^2 = \frac{1}{n} \sum_k \lvert X_k \rvert^2$ | 10⁻¹² |
 | Bad arguments | 10 of 10 refused, 5 of 5 valid calls succeeded | refused | exact |
 
+### FIR filters by windowing
+
+`fir_lowpass` cuts the endless response of the ideal low-pass off with a rectangular, Hann, Hamming or Blackman window, and `fir_amplitude` evaluates the result; the ripple is a property of the window and the transition shrinks as one over the order ([src/fir.c](src/fir.c), theory in [docs/theory/02-fir-windowing.md](docs/theory/02-fir-windowing.md)).
+
+![Amplitude of low-pass filters of order 100 by four windows](docs/theory/figures/fir-response.svg)
+
+| Window | Least attenuation of 9 designs | Table | Transition width times the order | Limit of a long filter |
+|---|---|---|---|---|
+| rectangular | 20.86 dB | 21 dB | 0.9219 | 0.9219 |
+| Hann | 43.94 dB | 44 dB | 3.1240 | 3.1240 |
+| Hamming | 53.86 dB | 53 dB | 3.3297 | 3.3297 |
+| Blackman | 75.27 dB | 74 dB | 5.5869 | 5.5869 |
+
+The test asks for the table's attenuation less 0.5 dB for its rounding, and for the width within 1 %.
+
+### IIR filters by the bilinear transform
+
+`butterworth_lowpass` moves the analog Butterworth low-pass to the sampled world and pre-warps its cutoff, `iir_gain` evaluates the filter and `iir_filter` runs it ([src/iir.c](src/iir.c), theory in [docs/theory/03-iir-bilinear.md](docs/theory/03-iir-bilinear.md)).
+
+![Where the −3 dB point falls with and without pre-warping](docs/theory/figures/iir-warping.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| −3 dB point of 80 filters, orders 1 to 10, $f_c / f_s$ from 0.001 to 0.45 | at the design frequency within $4.9 \times 10^{-14}$ | 0.1 % |
+| The same without pre-warping | at $(f_s / \pi) \arctan(\pi f_c / f_s)$ within $2.7 \times 10^{-14}$ | 0.1 % |
+| Gain at 500 frequencies against the Butterworth formula | within $1.1 \times 10^{-11}$ | $1 \times 10^{-9}$ |
+| Sine at the cutoff run through the filter | amplitude $1 / \sqrt 2$ within $1.0 \times 10^{-14}$ | $1 \times 10^{-9}$ |
+
 ## Running
 
 ```sh
 make               # build the tests and the figure generator
-make test          # the models against theory (under a second)
+make test          # the models against theory (a few seconds)
 make check         # build, tests and the theory handbook check
 make theory-figs   # regenerate docs/theory/figures and values.md
 make theory-check  # docs/theory against the code
