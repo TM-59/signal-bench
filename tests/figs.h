@@ -14,5 +14,6 @@ const char *fig_path(const char *name);
 int figs_fir(void);
 int figs_iir(void);
 int figs_window(void);
+int figs_modulation(void);
 
 #endif

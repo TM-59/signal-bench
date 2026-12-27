@@ -13,6 +13,7 @@ Why the models are correct, from the repository alone: every law and formula the
 2. [FIR filter design by windowing](02-fir-windowing.md) — the ripple a window leaves beside the edge, and how wide the transition is
 3. [IIR filters by the bilinear transform](03-iir-bilinear.md) — a Butterworth filter moved from analog to sampled, and the pre-warping that keeps its cutoff in place
 4. [Spectral analysis with windows](04-spectral-windows.md) — which tones a finite record hides, and which it merges
+5. [Amplitude and frequency modulation](05-modulation.md) — the lines beside the carrier, and how wide a band they fill
 
 ## How the pieces depend on each other
 
@@ -26,6 +27,9 @@ flowchart TD
     S03 --> S08["S08 leakage: a tone appears as the transform of the window"]
     S08 --> S09["S09 resolution: 6 dB width and noise bandwidth"]
     S08 --> S04
+    S03 --> S10["S10 AM: lines at f_c - f_m and f_c + f_m"]
+    S03 --> S11["S11 FM: lines with the amplitudes of the Bessel functions"]
+    S11 --> S12["S12 Carson: 2 (beta + 1) f_m holds 98 % of the power"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -41,6 +45,9 @@ flowchart TD
 | S07 | The analog frequency $F$ moves to $(f_s/\pi)\arctan(\pi F/f_s)$; designed for $(f_s/\pi)\tan(\pi f_c/f_s)$, the filter has its −3 dB point at $f_c$ | [3](03-iir-bilinear.md) | `figures/iir-warping.svg` | `src/iir.c#butterworth_lowpass` | `tests/test_iir.c#test_iir_half_power_point` |
 | S08 | Through a window a tone appears as the window's transform: zeros on the bins beyond the main lobe, sidelobes of −13.3, −31.5, −42.7 and −58.1 dB for the rectangular, Hann, Hamming and Blackman windows, falling by 6, 18, 6 and 18 dB per octave | [4](04-spectral-windows.md) | `figures/window-transforms.svg` | `src/window.c#window_fill`, `src/window.c#window_response`, `src/window.c#windowed_amplitude` | `tests/test_window.c#test_window_sidelobes`, `tests/test_window.c#test_window_fall_off`, `tests/test_window.c#test_window_weak_tone`, `tests/test_window.c#test_window_refusals` |
 | S09 | Two equal tones in phase in the middle of the record show less half way between them than one tone alone when further apart than the 6 dB width; the noise bandwidth is $n\sum w_i^2 / (\sum w_i)^2 = (a_0^2 + \frac12(a_1^2 + a_2^2))/a_0^2$ bins | [4](04-spectral-windows.md) | `figures/window-resolution.svg` | `src/window.c#window_noise_bandwidth`, `src/window.c#windowed_amplitude` | `tests/test_window.c#test_window_widths`, `tests/test_window.c#test_window_resolution` |
+| S10 | $(1 + m\cos 2\pi f_m t)\cos 2\pi f_c t$ has the carrier and two lines of the amplitude $m/2$ at $f_c \pm f_m$, which hold $m^2/(2 + m^2)$ of the power | [5](05-modulation.md) | `figures/am-lines.svg` | `src/modulation.c#am_signal` | `tests/test_modulation.c#test_am_lines`, `tests/test_modulation.c#test_modulation_refusals` |
+| S11 | $\cos(2\pi f_c t + \beta\sin 2\pi f_m t)$ has lines of the amplitudes $\lvert J_k(\beta) \rvert$ at $f_c \pm kf_m$ | [5](05-modulation.md) | `figures/fm-lines.svg` | `src/modulation.c#fm_signal` | `tests/test_modulation.c#test_fm_lines` |
+| S12 | The band $2(\beta + 1)f_m$ holds at least 98 % of the power of an FM signal for $\beta = 1, 2, \dots, 20$ | [5](05-modulation.md) | `figures/fm-carson.svg` | `src/modulation.c#occupied_bandwidth` | `tests/test_modulation.c#test_fm_carson` |
 
 ## Checks and tolerances
 
@@ -68,6 +75,10 @@ For the sampled tones the test signal is sampled at $f_s = 1024$ Hz with $n = 10
 | `test_window_weak_tone` | a tone 60 dB below another, 20 bins away: its reading with the Hann and Blackman windows, and with the rectangular one | 10 %; more than 10 times too high |
 | `test_window_resolution` | two equal tones 10 % closer and 10 % further apart than the 6 dB width, four windows: the reading half way between against 1 | above; below |
 | `test_window_refusals` | empty windows, unknown kinds, windows of sum 0; the four samples of the shortest Hann window | exact |
+| `test_am_lines` | $f_c = 2048$ Hz, $f_m = 40$ Hz, 8192 samples in 1 s, $m = 0.3, 0.8, 1$: the amplitude in every bin; the share of the side lines; the band with all but $10^{-9}$ of the power | 10⁻¹⁰; 10⁻¹⁰; exact |
+| `test_fm_lines` | the same frequencies, $\beta = 0.1, 0.5, 1, 2.4048\ldots, 5, 10$: the amplitude in every bin against the Bessel integrals; the carrier at the zero of $J_0$ | 10⁻¹⁰; 10⁻¹⁰ |
+| `test_fm_carson` | $\beta = 1, \dots, 20$: the 98 % band against that of the Bessel functions and against Carson's; the share inside Carson's band against the Bessel sum and 0.98 | exact; at most; 10⁻¹⁰; at least |
+| `test_modulation_refusals` | signals that would alias, bad depths, indices, frequencies, lengths and shares | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

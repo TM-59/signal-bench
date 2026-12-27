@@ -31,3 +31,10 @@ f_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 rad unless stated.
 | window-resolution.svg | rectangular window, tones at bins 199 and 201 | 1.0000 at a tone, 0.0000 half way between |
 | window-resolution.svg | Hann window, tones at bins 199 and 201 | 1.0000 at a tone, 1.0000 half way between |
 | window-resolution.svg | Blackman window, tones at bins 199 and 201 | 1.0952 at a tone, 1.1905 half way between |
+| am-lines.svg | m = 0.8 | 1.000000000 at the carrier, 0.400000000 and 0.400000000 beside it |
+| fm-lines.svg | beta = 5, line 0 | amplitude 0.177596771, abs(J_0(5)) = 0.177596771 |
+| fm-lines.svg | beta = 5, line 2 | amplitude 0.046565116, abs(J_2(5)) = 0.046565116 |
+| fm-lines.svg | beta = 5, line 4 | amplitude 0.391232360, abs(J_4(5)) = 0.391232360 |
+| fm-lines.svg | beta = 5, line 6 | amplitude 0.131048732, abs(J_6(5)) = 0.131048732 |
+| fm-lines.svg | beta = 5, line 8 | amplitude 0.018405217, abs(J_8(5)) = 0.018405217 |
+| fm-carson.svg | beta = 0.25, 0.50, .., 10.00 | the 98 % band is wider than Carson's rule for 10 of 40 |

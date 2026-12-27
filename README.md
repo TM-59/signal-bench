@@ -69,6 +69,18 @@ The test asks for the table's attenuation less 0.5 dB for its rounding, and for 
 
 The sidelobes are within 0.001 dB of the transform of a long window (tolerance 0.05 dB); the known values are those of Harris (1978), in whole decibels.
 
+### Amplitude and frequency modulation
+
+`am_signal` and `fm_signal` modulate a carrier with a tone, and `occupied_bandwidth` measures the band that holds a given share of the power ([src/modulation.c](src/modulation.c), theory in [docs/theory/05-modulation.md](docs/theory/05-modulation.md)).
+
+![Lines of an FM signal with the modulation index 5](docs/theory/figures/fm-lines.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| AM, three depths: amplitudes 1 and $m/2$, 0 in every other bin | within $1.2 \times 10^{-16}$ | $1 \times 10^{-10}$ |
+| FM, six modulation indices: amplitudes $\lvert J_k(\beta) \rvert$ | within $1.4 \times 10^{-15}$ | $1 \times 10^{-10}$ |
+| Power inside Carson's band $2(\beta + 1)f_m$, $\beta = 1, 2, \dots, 20$ | 99.9 % down to 98.7 % | at least 98 % |
+
 ## Running
 
 ```sh
