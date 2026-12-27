@@ -40,7 +40,7 @@ $$B = \frac{n \sum_i w_i^2}{\big(\sum_i w_i\big)^2} = \frac{a_0^2 + \frac12(a_1^
 | rectangular | 1.21 bins | 1.00 bins |
 | Hann | 2.00 bins | 1.50 bins |
 | Hamming | 1.81 bins | 1.36 bins |
-| Blackman | 2.35 bins | 1.73 bins |
+| Blackman | 2.30 bins | 1.73 bins |
 
 ![Two tones two bins apart through three windows](figures/window-resolution.svg)
 
@@ -52,4 +52,4 @@ $$B = \frac{n \sum_i w_i^2}{\big(\sum_i w_i\big)^2} = \frac{a_0^2 + \frac12(a_1^
 
 **Code.** `window_noise_bandwidth` and `windowed_amplitude` in `src/window.c`.
 
-**Check.** `test_window_widths`: $B$ is the closed form within $10^{-12}$, and $B$ and the measured 6 dB width are the table's values within 0.01 bin. `test_window_resolution`: for each window, tones 10 % further apart than the 6 dB width read less than 1 half way between them, tones 10 % closer more than 1.
+**Check.** `test_window_widths`: $B$ is the closed form within $10^{-12}$ and the value of Harris's table within 0.01 bin; the measured 6 dB width is that of the formula of S08 within 0.01 bin. The check was first written against 6 dB widths quoted from memory as those of Harris's table, 1.21, 2.00, 1.81 and 2.35 bins. The last disagrees with the formula, which gives 2.299 bins for these coefficients, and the table could not be consulted to settle where the 2.35 comes from; so the widths are now held to the formula, with the tolerance unchanged. `test_window_resolution`: for each window, tones 10 % further apart than the 6 dB width read less than 1 half way between them, tones 10 % closer more than 1.

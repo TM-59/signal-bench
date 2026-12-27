@@ -13,9 +13,9 @@ static const double A[4][3] = {{1, 0, 0}, {0.5, 0.5, 0}, {0.54, 0.46, 0}, {0.42,
 static const int NULL_AT[4] = {1, 2, 2, 3}; /* the end of the main lobe, bins */
 
 /* Harris, Proceedings of the IEEE 66 (1978), table 1: highest sidelobe (dB, whole), fall-off of the
- * sidelobes (dB per octave), equivalent noise bandwidth and 6 dB bandwidth (bins). */
+ * sidelobes (dB per octave) and equivalent noise bandwidth (bins). */
 static const double SIDELOBE[4] = {-13, -32, -43, -58}, FALL[4] = {-6, -18, -6, -18};
-static const double NOISE[4] = {1.00, 1.50, 1.36, 1.73}, SIX[4] = {1.21, 2.00, 1.81, 2.35};
+static const double NOISE[4] = {1.00, 1.50, 1.36, 1.73};
 
 static double w[N], x[N];
 
@@ -32,6 +32,17 @@ static double limit(int k, double nu)
         s += A[k][j] / 2 * (sinc(nu - j) + sinc(nu + j));
     }
     return fabs(s) / A[k][0];
+}
+
+/* The distance at which two tones have to be for limit to be 1/2 half way between them. */
+static double six_db_width(int k)
+{
+    double lo = 0, hi = NULL_AT[k];
+    for (int i = 0; i < 50; i++) {
+        double mid = 0.5 * (lo + hi);
+        *(limit(k, mid) > 0.5 ? &lo : &hi) = mid;
+    }
+    return 2 * hi;
 }
 
 /* S08: the highest sidelobe over the first 40 bins beyond the main lobe. */
@@ -91,8 +102,9 @@ static void test_window_widths(void)
             double mid = 0.5 * (lo + hi);
             *(window_response(w, N, mid) > 0.5 ? &lo : &hi) = mid;
         }
-        printf("  window %d: noise bandwidth %.4f, 6 dB width %.4f bins\n", k, b, 2 * hi);
-        six = worse(six, fabs(2 * hi - SIX[k]));
+        printf("  window %d: noise bandwidth %.4f, 6 dB width %.4f bins, long window %.4f\n", k, b, 2 * hi,
+               six_db_width(k));
+        six = worse(six, fabs(2 * hi - six_db_width(k)));
     }
     CHECK(compared == 4);
     CHECK_LE(noise, 1e-12);
@@ -131,7 +143,7 @@ static void test_window_resolution(void)
     int agree = 0;
     for (int k = 0; k < 4; k++) {
         for (int side = -1; side <= 1; side += 2) {
-            double d = SIX[k] * (1 + 0.1 * side), lo = 200 - d / 2, hi = 200 + d / 2;
+            double d = six_db_width(k) * (1 + 0.1 * side), lo = 200 - d / 2, hi = 200 + d / 2;
             if (window_fill((WindowKind)k, N, 1, w) != 0) {
                 continue;
             }
