@@ -38,3 +38,21 @@ const char *window_name(WindowKind kind)
 {
     return known(kind) ? WINDOWS[kind].name : NULL;
 }
+
+double window_response(const double *w, int n, double nu)
+{
+    (void)w, (void)n;
+    return 0 * nu;
+}
+
+double window_noise_bandwidth(const double *w, int n)
+{
+    (void)w;
+    return 0 * n;
+}
+
+double windowed_amplitude(const double *x, const double *w, int n, double nu)
+{
+    (void)x, (void)w, (void)n;
+    return 0 * nu;
+}
