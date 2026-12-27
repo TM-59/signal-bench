@@ -8,6 +8,12 @@
 
 static int checks, failures;
 
+/* The larger of m and d, and NaN when either is NaN (fmax would drop it and let a NaN pass). */
+static inline double worse(double m, double d)
+{
+    return (isnan(m) || isnan(d)) ? NAN : (d <= m ? m : d);
+}
+
 #define CHECK(c)                                                                                   \
     do {                                                                                           \
         checks++;                                                                                  \
@@ -22,7 +28,7 @@ static int checks, failures;
     do {                                                                                           \
         double g_ = (got), w_ = (want);                                                            \
         double r_ = fabs(g_ - w_) / fabs(w_);                                                      \
-        printf("  %-34s %14.9f vs %14.9f  rel %.2e (tol %.1e)\n", #got, g_, w_, r_, (double)(tol)); \
+        printf("  %-34s %15.9g vs %15.9g  rel %.2e (tol %.1e)\n", #got, g_, w_, r_, (double)(tol)); \
         CHECK(r_ <= (tol));                                                                        \
     } while (0)
 
