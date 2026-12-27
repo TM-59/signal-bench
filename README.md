@@ -41,6 +41,19 @@ What `make test` compares with theory (measured on the current code; $f_s = 1024
 
 The test asks for the table's attenuation less 0.5 dB for its rounding, and for the width within 1 %.
 
+### IIR filters by the bilinear transform
+
+`butterworth_lowpass` moves the analog Butterworth low-pass to the sampled world and pre-warps its cutoff, `iir_gain` evaluates the filter and `iir_filter` runs it ([src/iir.c](src/iir.c), theory in [docs/theory/03-iir-bilinear.md](docs/theory/03-iir-bilinear.md)).
+
+![Where the −3 dB point falls with and without pre-warping](docs/theory/figures/iir-warping.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| −3 dB point of 80 filters, orders 1 to 10, $f_c / f_s$ from 0.001 to 0.45 | at the design frequency within $4.9 \times 10^{-14}$ | 0.1 % |
+| The same without pre-warping | at $(f_s / \pi) \arctan(\pi f_c / f_s)$ within $2.7 \times 10^{-14}$ | 0.1 % |
+| Gain at 500 frequencies against the Butterworth formula | within $1.1 \times 10^{-11}$ | $1 \times 10^{-9}$ |
+| Sine at the cutoff run through the filter | amplitude $1 / \sqrt 2$ within $1.0 \times 10^{-14}$ | $1 \times 10^{-9}$ |
+
 ## Running
 
 ```sh

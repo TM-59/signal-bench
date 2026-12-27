@@ -11,6 +11,7 @@ Why the models are correct, from the repository alone: every law and formula the
 
 1. [Sampling theorem and aliasing](01-sampling-aliasing.md) — where a sampled tone appears in the spectrum, why its samples cannot be told from those of its alias, and the spectrum used to measure it
 2. [FIR filter design by windowing](02-fir-windowing.md) — the ripple a window leaves beside the edge, and how wide the transition is
+3. [IIR filters by the bilinear transform](03-iir-bilinear.md) — a Butterworth filter moved from analog to sampled, and the pre-warping that keeps its cutoff in place
 
 ## How the pieces depend on each other
 
@@ -20,6 +21,7 @@ flowchart TD
     S02["S02 the samples of f and of its alias coincide"] --> S01
     S03 --> S02
     S04["S04 windowed sinc: the ripple depends on the window, not on the length"] --> S05["S05 transition width = 2 u / M"]
+    S06["S06 bilinear transform of the Butterworth low-pass: tan(pi f / f_s) in place of the frequency"] --> S07["S07 pre-warping puts the -3 dB point at f_c"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -31,6 +33,8 @@ flowchart TD
 | S03 | The radix-2 fast Fourier transform gives the DFT sums, and Parseval's theorem $\sum_i x_i^2 = \frac{1}{n} \sum_{k=0}^{n-1} \lvert X_k \rvert^2$ holds | [1](01-sampling-aliasing.md) | `figures/spectrum.svg` | `src/sampling.c#spectrum` | `tests/test_sampling.c#test_fft_matches_dft`, `tests/test_sampling.c#test_rejects_bad_input` |
 | S04 | The low-pass $h_i = w_i \sin(2\pi f_c (i - M/2)) / (\pi(i - M/2))$ has beside its edge a largest error $\delta$ that depends on the window only: 21, 44, 53 and 74 dB in the tables for the rectangular, Hann, Hamming and Blackman windows | [2](02-fir-windowing.md) | `figures/fir-response.svg` | `src/fir.c#fir_lowpass`, `src/fir.c#fir_amplitude`, `src/window.c#window_fill` | `tests/test_fir.c#test_fir_meets_specification`, `tests/test_fir.c#test_fir_ripple_limit`, `tests/test_fir.c#test_fir_symmetry_and_refusals` |
 | S05 | The amplitude falls from $1 - \delta$ to $\delta$ over $2u_\delta / M$, with $u_\delta$ a constant of the window, and is $\frac12$ at $f_c$ | [2](02-fir-windowing.md) | `figures/fir-edge.svg` | `src/fir.c#fir_lowpass` | `tests/test_fir.c#test_fir_transition_width` |
+| S06 | The substitution $s = 2f_s(1 - z^{-1})/(1 + z^{-1})$ turns the Butterworth low-pass of the order $N$ into a stable filter with $\lvert H \rvert^2 = 1/\big(1 + (\tan(\pi f/f_s)/\tan(\pi f_c/f_s))^{2N}\big)$ | [3](03-iir-bilinear.md) | `figures/iir-orders.svg` | `src/iir.c#butterworth_lowpass`, `src/iir.c#iir_gain`, `src/iir.c#iir_filter` | `tests/test_iir.c#test_iir_butterworth_response`, `tests/test_iir.c#test_iir_stable`, `tests/test_iir.c#test_iir_runs`, `tests/test_iir.c#test_iir_refusals` |
+| S07 | The analog frequency $F$ moves to $(f_s/\pi)\arctan(\pi F/f_s)$; designed for $(f_s/\pi)\tan(\pi f_c/f_s)$, the filter has its −3 dB point at $f_c$ | [3](03-iir-bilinear.md) | `figures/iir-warping.svg` | `src/iir.c#butterworth_lowpass` | `tests/test_iir.c#test_iir_half_power_point` |
 
 ## Checks and tolerances
 
@@ -47,6 +51,11 @@ For the sampled tones the test signal is sampled at $f_s = 1024$ Hz with $n = 10
 | `test_fir_ripple_limit` | $M = 400$, $f_c = 0.25$, four windows: the deviation of each band against the limit $\delta$ from the sine integral | 0.5 dB |
 | `test_fir_transition_width` | $f_c = 0.25$, four windows: the width at $M = 400$ against $2u_\delta$ and against the table; $A(f_c)$ against $\frac12$ for three orders | 1 %; 0.15; 0.003 |
 | `test_fir_symmetry_and_refusals` | $h_i = h_{M-i}$; the middle coefficient against $2f_c$; bad orders, cutoffs, windows and frequencies | exact; 10⁻¹⁵; exact |
+| `test_iir_half_power_point` | 80 filters (orders 1 to 10, eight ratios $f_c/f_s$ from 0.001 to 0.45): the measured −3 dB point against $f_c$, and without pre-warping against the arctangent | 0.1 %; 0.1 % |
+| `test_iir_butterworth_response` | the same filters at 500 frequencies: the gain against the formula | 10⁻⁹ |
+| `test_iir_stable` | the 576 sections of orders 1 to 16: poles inside the unit circle | exact |
+| `test_iir_runs` | orders 1 to 8, 40000 samples of a sine at the cutoff on a constant: the amplitude of the output against $1/\sqrt 2$, its mean against 1 | 10⁻⁹ |
+| `test_iir_refusals` | bad orders, frequencies, sampling rates and lengths | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

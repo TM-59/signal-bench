@@ -17,3 +17,10 @@ f_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 rad unless stated.
 | fir-edge.svg | rectangular window, M = 40 | overshoot 0.08991 |
 | fir-edge.svg | rectangular window, M = 80 | overshoot 0.08959 |
 | fir-edge.svg | rectangular window, M = 160 | overshoot 0.08951 |
+| iir-orders.svg | order 1, f_c = 4.8 kHz, f_s = 48 kHz | -3.010300 dB at 4.8 kHz, -7.78 dB at 9.6 kHz |
+| iir-orders.svg | order 2, f_c = 4.8 kHz, f_s = 48 kHz | -3.010300 dB at 4.8 kHz, -14.15 dB at 9.6 kHz |
+| iir-orders.svg | order 4, f_c = 4.8 kHz, f_s = 48 kHz | -3.010300 dB at 4.8 kHz, -27.97 dB at 9.6 kHz |
+| iir-orders.svg | order 8, f_c = 4.8 kHz, f_s = 48 kHz | -3.010300 dB at 4.8 kHz, -55.92 dB at 9.6 kHz |
+| iir-warping.svg | order 4, asked for 1 kHz | -3 dB at 1.000000 kHz with pre-warping, 0.998576 kHz without |
+| iir-warping.svg | order 4, asked for 11 kHz | -3 dB at 11.000000 kHz with pre-warping, 9.533850 kHz without |
+| iir-warping.svg | order 4, asked for 21 kHz | -3 dB at 21.000000 kHz with pre-warping, 14.389776 kHz without |
