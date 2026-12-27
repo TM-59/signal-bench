@@ -54,6 +54,21 @@ The test asks for the table's attenuation less 0.5 dB for its rounding, and for 
 | Gain at 500 frequencies against the Butterworth formula | within $1.1 \times 10^{-11}$ | $1 \times 10^{-9}$ |
 | Sine at the cutoff run through the filter | amplitude $1 / \sqrt 2$ within $1.0 \times 10^{-14}$ | $1 \times 10^{-9}$ |
 
+### Spectral analysis with windows
+
+`window_response` evaluates how a tone leaks through a window, `window_noise_bandwidth` how much noise a bin collects, and `windowed_amplitude` reads the amplitude at any frequency from a windowed record ([src/window.c](src/window.c), theory in [docs/theory/04-spectral-windows.md](docs/theory/04-spectral-windows.md)).
+
+![Leakage of four windows](docs/theory/figures/window-transforms.svg)
+
+| Window | Highest sidelobe | Known value | Noise bandwidth | 6 dB width |
+|---|---|---|---|---|
+| rectangular | −13.26 dB | −13 dB | 1.0000 bins | 1.2067 bins |
+| Hann | −31.47 dB | −32 dB | 1.5000 bins | 2.0000 bins |
+| Hamming | −42.67 dB | −43 dB | 1.3628 bins | 1.8152 bins |
+| Blackman | −58.11 dB | −58 dB | 1.7268 bins | 2.2988 bins |
+
+The sidelobes are within 0.001 dB of the transform of a long window (tolerance 0.05 dB); the known values are those of Harris (1978), in whole decibels.
+
 ## Running
 
 ```sh

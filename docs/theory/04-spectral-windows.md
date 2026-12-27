@@ -27,11 +27,11 @@ which is 0 at every whole $\nu$ beyond the main lobe and between them reaches
 
 **Code.** `window_fill` in `src/window.c` writes the window, `window_response` evaluates $\lvert W \rvert$ at any $\nu$, and `windowed_amplitude` does the same for a record.
 
-**Check.** `test_window_sidelobes`: with 1024 samples the largest $\lvert W \rvert$ on 64 points per bin over 40 bins beyond the main lobe is that of the formula within 0.05 dB and that of Harris's table, rounded there, within 1 dB; at the whole bins $\lvert W \rvert < 10^{-12}$. `test_window_fall_off`: from 16.5 to 32.5 bins the sidelobes fall by the table's rate within 0.5 dB per octave. `test_window_weak_tone`: a tone 60 dB below another, 20 bins away, both between bins, reads within 10 % of its amplitude with the Hann and Blackman windows, and more than ten times too much with the rectangular one. `test_window_refusals`: empty windows, unknown kinds and windows of sum 0 are refused.
+**Check.** `test_window_sidelobes`: with 1024 samples the largest $\lvert W \rvert$ on 64 points per bin over 40 bins beyond the main lobe is that of the formula within 0.05 dB and that of Harris's table, rounded there, within 1 dB; at the whole bins $\lvert W \rvert < 10^{-12}$. `test_window_fall_off`: from 16.5 to 32.5 bins the sidelobes fall by the table's rate within 0.5 dB per octave. `test_window_weak_tone`: a tone 60 dB below another, 20 bins away, both between bins, reads within 10 % of its amplitude with the Hann and Blackman windows, and more than ten times too much with the rectangular one. `test_window_refusals`: empty windows, unknown kinds and windows of sum 0 are refused. Measured: −13.264, −31.468, −42.674 and −58.109 dB, within 0.001 dB of the formula; −6.01, −18.09, −5.87 and −17.95 dB per octave; the weak tone reads 0.0172 instead of 0.0010 with the rectangular window.
 
 ## S09 — Resolution: the width of the main lobe
 
-**Statement.** Two equal tones that are in phase in the middle of the record show two peaks when they are further apart than the 6 dB width of the window, the distance $\Delta$ with $\lvert W(\Delta/2) \rvert = \frac12$. White noise reaches a bin as if through an ideal filter of the width
+**Statement.** Two equal tones that are in phase in the middle of the record show less half way between them than one tone alone would when they are further apart than the 6 dB width of the window, the distance $\Delta$ with $\lvert W(\Delta/2) \rvert = \frac12$; about there the two peaks part. White noise reaches a bin as if through an ideal filter of the width
 
 $$B = \frac{n \sum_i w_i^2}{\big(\sum_i w_i\big)^2} = \frac{a_0^2 + \frac12(a_1^2 + a_2^2)}{a_0^2} \text{ bins}.$$
 
@@ -44,7 +44,7 @@ $$B = \frac{n \sum_i w_i^2}{\big(\sum_i w_i\big)^2} = \frac{a_0^2 + \frac12(a_1^
 
 ![Two tones two bins apart through three windows](figures/window-resolution.svg)
 
-*Figure: two equal tones at the bins 199 and 201 from `windowed_amplitude`: two peaks with the rectangular window, a flat top with the Hann window, whose 6 dB width they are apart, one peak with the Blackman window.*
+*Figure: two equal tones at the bins 199 and 201 from `windowed_amplitude`: two peaks with the rectangular window, one with the Blackman window, and with the Hann window, whose 6 dB width they are apart, a reading of 1 half way between with peaks only 2 % higher.*
 
 **Assumptions and where they break.** The transform is a coherent sum, so with other phases the same tones may show a dip earlier or later; Harris gives the 6 dB width for the worst case of adding in phase. A longer record narrows all widths in hertz; zero padding only draws the same curve with more points.
 
@@ -52,4 +52,4 @@ $$B = \frac{n \sum_i w_i^2}{\big(\sum_i w_i\big)^2} = \frac{a_0^2 + \frac12(a_1^
 
 **Code.** `window_noise_bandwidth` and `windowed_amplitude` in `src/window.c`.
 
-**Check.** `test_window_widths`: $B$ is the closed form within $10^{-12}$ and the value of Harris's table within 0.01 bin; the measured 6 dB width is that of the formula of S08 within 0.01 bin. The check was first written against 6 dB widths quoted from memory as those of Harris's table, 1.21, 2.00, 1.81 and 2.35 bins. The last disagrees with the formula, which gives 2.299 bins for these coefficients, and the table could not be consulted to settle where the 2.35 comes from; so the widths are now held to the formula, with the tolerance unchanged. `test_window_resolution`: for each window, tones 10 % further apart than the 6 dB width read less than 1 half way between them, tones 10 % closer more than 1.
+**Check.** `test_window_widths`: $B$ is the closed form within $10^{-12}$ and the value of Harris's table within 0.01 bin; the measured 6 dB width is that of the formula of S08 within 0.01 bin. The check was first written against 6 dB widths quoted from memory as those of Harris's table, 1.21, 2.00, 1.81 and 2.35 bins. The last disagrees with the formula, which gives 2.299 bins for these coefficients, and the table could not be consulted to settle where the 2.35 comes from; so the widths are now held to the formula, with the tolerance unchanged. `test_window_resolution`: for each window, tones 10 % further apart than the 6 dB width read less than 1 half way between them, tones 10 % closer more than 1. Measured: noise bandwidths 1.0000, 1.5000, 1.3628, 1.7268 and widths 1.2067, 2.0000, 1.8152, 2.2988 bins.
