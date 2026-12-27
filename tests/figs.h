@@ -13,5 +13,8 @@ const char *fig_path(const char *name);
 /* One per model, in tests/figs_<model>.c. Returns 0. */
 int figs_fir(void);
 int figs_iir(void);
+int figs_window(void);
+int figs_modulation(void);
+int figs_qam(void);
 
 #endif

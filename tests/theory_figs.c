@@ -161,7 +161,7 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nf_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 "
                     "rad unless stated.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = folding() | samples() | spectrum_figure() | figs_fir() | figs_iir();
+    int bad = folding() | samples() | spectrum_figure() | figs_fir() | figs_iir() | figs_window() | figs_modulation() | figs_qam();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;

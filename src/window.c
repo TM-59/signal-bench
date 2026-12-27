@@ -38,3 +38,42 @@ const char *window_name(WindowKind kind)
 {
     return known(kind) ? WINDOWS[kind].name : NULL;
 }
+
+/* |sum_i w[i] x[i] exp(-2 pi i nu i / n)| / sum_i w[i], with x[i] = 1 when x is NULL. */
+static double transform(const double *x, const double *w, int n, double nu)
+{
+    if (!w || n < 1 || !isfinite(nu)) {
+        return NAN;
+    }
+    double re = 0, im = 0, sum = 0;
+    for (int i = 0; i < n; i++) {
+        double v = x ? w[i] * x[i] : w[i], phase = 2 * PI * fmod(nu * i, n) / n;
+        re += v * cos(phase);
+        im += v * sin(phase);
+        sum += w[i];
+    }
+    return sum != 0 ? hypot(re, im) / fabs(sum) : NAN;
+}
+
+double window_response(const double *w, int n, double nu)
+{
+    return transform(NULL, w, n, nu);
+}
+
+double window_noise_bandwidth(const double *w, int n)
+{
+    if (!w || n < 1) {
+        return NAN;
+    }
+    double sum = 0, squares = 0;
+    for (int i = 0; i < n; i++) {
+        sum += w[i];
+        squares += w[i] * w[i];
+    }
+    return sum != 0 ? n * squares / (sum * sum) : NAN;
+}
+
+double windowed_amplitude(const double *x, const double *w, int n, double nu)
+{
+    return x ? 2 * transform(x, w, n, nu) : NAN;
+}

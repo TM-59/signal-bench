@@ -54,6 +54,45 @@ The test asks for the table's attenuation less 0.5 dB for its rounding, and for 
 | Gain at 500 frequencies against the Butterworth formula | within $1.1 \times 10^{-11}$ | $1 \times 10^{-9}$ |
 | Sine at the cutoff run through the filter | amplitude $1 / \sqrt 2$ within $1.0 \times 10^{-14}$ | $1 \times 10^{-9}$ |
 
+### Spectral analysis with windows
+
+`window_response` evaluates how a tone leaks through a window, `window_noise_bandwidth` how much noise a bin collects, and `windowed_amplitude` reads the amplitude at any frequency from a windowed record ([src/window.c](src/window.c), theory in [docs/theory/04-spectral-windows.md](docs/theory/04-spectral-windows.md)).
+
+![Leakage of four windows](docs/theory/figures/window-transforms.svg)
+
+| Window | Highest sidelobe | Known value | Noise bandwidth | 6 dB width |
+|---|---|---|---|---|
+| rectangular | −13.26 dB | −13 dB | 1.0000 bins | 1.2067 bins |
+| Hann | −31.47 dB | −32 dB | 1.5000 bins | 2.0000 bins |
+| Hamming | −42.67 dB | −43 dB | 1.3628 bins | 1.8152 bins |
+| Blackman | −58.11 dB | −58 dB | 1.7268 bins | 2.2988 bins |
+
+The sidelobes are within 0.001 dB of the transform of a long window (tolerance 0.05 dB); the known values are those of Harris (1978), in whole decibels.
+
+### Amplitude and frequency modulation
+
+`am_signal` and `fm_signal` modulate a carrier with a tone, and `occupied_bandwidth` measures the band that holds a given share of the power ([src/modulation.c](src/modulation.c), theory in [docs/theory/05-modulation.md](docs/theory/05-modulation.md)).
+
+![Lines of an FM signal with the modulation index 5](docs/theory/figures/fm-lines.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| AM, three depths: amplitudes 1 and $m/2$, 0 in every other bin | within $1.2 \times 10^{-16}$ | $1 \times 10^{-10}$ |
+| FM, six modulation indices: amplitudes $\lvert J_k(\beta) \rvert$ | within $1.4 \times 10^{-15}$ | $1 \times 10^{-10}$ |
+| Power inside Carson's band $2(\beta + 1)f_m$, $\beta = 1, 2, \dots, 20$ | 99.9 % down to 98.7 % | at least 98 % |
+
+### QAM over a noisy channel
+
+`qam_simulate` sends random symbols of a square constellation through Gaussian noise and counts symbol and bit errors ([src/qam.c](src/qam.c), theory in [docs/theory/06-qam-noise.md](docs/theory/06-qam-noise.md)).
+
+![Symbol error rate of 4-, 16- and 64-QAM against Es/N0](docs/theory/figures/qam-error-rate.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Symbol errors of 4-, 16- and 64-QAM at five ratios $E_s / N_0$, $10^6$ symbols each, against $1 - (1 - p)^2$ | all 15 within 2.74 standard deviations | 3.29 (99.9 % interval) |
+| Sum of the 15 squared deviations | 20.9 | 37.7 (99.9 % point of $\chi^2$) |
+| Neighbours that differ in one bit | 140 of 140 | all |
+
 ## Running
 
 ```sh
@@ -68,7 +107,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Signal processing and communications: Sampling theorem and aliasing, FIR filter design by windowing, IIR filters by the bilinear transform, Spectral analysis with windows, Amplitude and frequency modulation, QAM over a noisy channel, Shannon channel capacity, Hamming codes, Matched filter detection.
+Signal processing and communications: Shannon channel capacity, Hamming codes, Matched filter detection.
 
 ## License
 

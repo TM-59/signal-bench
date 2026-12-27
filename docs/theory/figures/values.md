@@ -24,3 +24,21 @@ f_s = 1024 Hz, n = 1024 (one bin is 1 Hz), phase 0.3 rad unless stated.
 | iir-warping.svg | order 4, asked for 1 kHz | -3 dB at 1.000000 kHz with pre-warping, 0.998576 kHz without |
 | iir-warping.svg | order 4, asked for 11 kHz | -3 dB at 11.000000 kHz with pre-warping, 9.533850 kHz without |
 | iir-warping.svg | order 4, asked for 21 kHz | -3 dB at 21.000000 kHz with pre-warping, 14.389776 kHz without |
+| window-transforms.svg | rectangular window, 1024 samples | highest sidelobe -13.26 dB, noise bandwidth 1.0000 bins |
+| window-transforms.svg | Hann window, 1024 samples | highest sidelobe -31.47 dB, noise bandwidth 1.5000 bins |
+| window-transforms.svg | Hamming window, 1024 samples | highest sidelobe -42.67 dB, noise bandwidth 1.3628 bins |
+| window-transforms.svg | Blackman window, 1024 samples | highest sidelobe -58.11 dB, noise bandwidth 1.7268 bins |
+| window-resolution.svg | rectangular window, tones at bins 199 and 201 | 1.0000 at a tone, 0.0000 half way between |
+| window-resolution.svg | Hann window, tones at bins 199 and 201 | 1.0000 at a tone, 1.0000 half way between |
+| window-resolution.svg | Blackman window, tones at bins 199 and 201 | 1.0952 at a tone, 1.1905 half way between |
+| am-lines.svg | m = 0.8 | 1.000000000 at the carrier, 0.400000000 and 0.400000000 beside it |
+| fm-lines.svg | beta = 5, line 0 | amplitude 0.177596771, abs(J_0(5)) = 0.177596771 |
+| fm-lines.svg | beta = 5, line 2 | amplitude 0.046565116, abs(J_2(5)) = 0.046565116 |
+| fm-lines.svg | beta = 5, line 4 | amplitude 0.391232360, abs(J_4(5)) = 0.391232360 |
+| fm-lines.svg | beta = 5, line 6 | amplitude 0.131048732, abs(J_6(5)) = 0.131048732 |
+| fm-lines.svg | beta = 5, line 8 | amplitude 0.018405217, abs(J_8(5)) = 0.018405217 |
+| fm-carson.svg | beta = 0.25, 0.50, .., 10.00 | the 98 % band is wider than Carson's rule for 10 of 40 |
+| qam-constellation.svg | 16-QAM, Es/N0 = 17 dB, 1500 symbols | 5 decided wrongly |
+| qam-error-rate.svg | 4-QAM, Es/N0 = 10 dB, 10^6 symbols | symbol error rate 0.001584 (theory 0.001565), bit error rate 0.000792 |
+| qam-error-rate.svg | 16-QAM, Es/N0 = 16 dB, 10^6 symbols | symbol error rate 0.007082 (theory 0.007152), bit error rate 0.001774 |
+| qam-error-rate.svg | 64-QAM, Es/N0 = 22 dB, 10^6 symbols | symbol error rate 0.010457 (theory 0.010491), bit error rate 0.001748 |

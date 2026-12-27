@@ -12,6 +12,9 @@ Why the models are correct, from the repository alone: every law and formula the
 1. [Sampling theorem and aliasing](01-sampling-aliasing.md) — where a sampled tone appears in the spectrum, why its samples cannot be told from those of its alias, and the spectrum used to measure it
 2. [FIR filter design by windowing](02-fir-windowing.md) — the ripple a window leaves beside the edge, and how wide the transition is
 3. [IIR filters by the bilinear transform](03-iir-bilinear.md) — a Butterworth filter moved from analog to sampled, and the pre-warping that keeps its cutoff in place
+4. [Spectral analysis with windows](04-spectral-windows.md) — which tones a finite record hides, and which it merges
+5. [Amplitude and frequency modulation](05-modulation.md) — the lines beside the carrier, and how wide a band they fill
+6. [QAM over a noisy channel](06-qam-noise.md) — how often noise turns one symbol into another
 
 ## How the pieces depend on each other
 
@@ -22,6 +25,13 @@ flowchart TD
     S03 --> S02
     S04["S04 windowed sinc: the ripple depends on the window, not on the length"] --> S05["S05 transition width = 2 u / M"]
     S06["S06 bilinear transform of the Butterworth low-pass: tan(pi f / f_s) in place of the frequency"] --> S07["S07 pre-warping puts the -3 dB point at f_c"]
+    S03 --> S08["S08 leakage: a tone appears as the transform of the window"]
+    S08 --> S09["S09 resolution: 6 dB width and noise bandwidth"]
+    S08 --> S04
+    S03 --> S10["S10 AM: lines at f_c - f_m and f_c + f_m"]
+    S03 --> S11["S11 FM: lines with the amplitudes of the Bessel functions"]
+    S11 --> S12["S12 Carson: 2 (beta + 1) f_m holds 98 % of the power"]
+    S13["S13 square constellation: neighbours sqrt(6 / (M - 1)) apart, Gray code"] --> S14["S14 symbol error rate against Es / N0"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -35,6 +45,13 @@ flowchart TD
 | S05 | The amplitude falls from $1 - \delta$ to $\delta$ over $2u_\delta / M$, with $u_\delta$ a constant of the window, and is $\frac12$ at $f_c$ | [2](02-fir-windowing.md) | `figures/fir-edge.svg` | `src/fir.c#fir_lowpass` | `tests/test_fir.c#test_fir_transition_width` |
 | S06 | The substitution $s = 2f_s(1 - z^{-1})/(1 + z^{-1})$ turns the Butterworth low-pass of the order $N$ into a stable filter with $\lvert H \rvert^2 = 1/\big(1 + (\tan(\pi f/f_s)/\tan(\pi f_c/f_s))^{2N}\big)$ | [3](03-iir-bilinear.md) | `figures/iir-orders.svg` | `src/iir.c#butterworth_lowpass`, `src/iir.c#iir_gain`, `src/iir.c#iir_filter` | `tests/test_iir.c#test_iir_butterworth_response`, `tests/test_iir.c#test_iir_stable`, `tests/test_iir.c#test_iir_runs`, `tests/test_iir.c#test_iir_refusals` |
 | S07 | The analog frequency $F$ moves to $(f_s/\pi)\arctan(\pi F/f_s)$; designed for $(f_s/\pi)\tan(\pi f_c/f_s)$, the filter has its −3 dB point at $f_c$ | [3](03-iir-bilinear.md) | `figures/iir-warping.svg` | `src/iir.c#butterworth_lowpass` | `tests/test_iir.c#test_iir_half_power_point` |
+| S08 | Through a window a tone appears as the window's transform: zeros on the bins beyond the main lobe, sidelobes of −13.3, −31.5, −42.7 and −58.1 dB for the rectangular, Hann, Hamming and Blackman windows, falling by 6, 18, 6 and 18 dB per octave | [4](04-spectral-windows.md) | `figures/window-transforms.svg` | `src/window.c#window_fill`, `src/window.c#window_response`, `src/window.c#windowed_amplitude` | `tests/test_window.c#test_window_sidelobes`, `tests/test_window.c#test_window_fall_off`, `tests/test_window.c#test_window_weak_tone`, `tests/test_window.c#test_window_refusals` |
+| S09 | Two equal tones in phase in the middle of the record show less half way between them than one tone alone when further apart than the 6 dB width; the noise bandwidth is $n\sum w_i^2 / (\sum w_i)^2 = (a_0^2 + \frac12(a_1^2 + a_2^2))/a_0^2$ bins | [4](04-spectral-windows.md) | `figures/window-resolution.svg` | `src/window.c#window_noise_bandwidth`, `src/window.c#windowed_amplitude` | `tests/test_window.c#test_window_widths`, `tests/test_window.c#test_window_resolution` |
+| S10 | $(1 + m\cos 2\pi f_m t)\cos 2\pi f_c t$ has the carrier and two lines of the amplitude $m/2$ at $f_c \pm f_m$, which hold $m^2/(2 + m^2)$ of the power | [5](05-modulation.md) | `figures/am-lines.svg` | `src/modulation.c#am_signal` | `tests/test_modulation.c#test_am_lines`, `tests/test_modulation.c#test_modulation_refusals` |
+| S11 | $\cos(2\pi f_c t + \beta\sin 2\pi f_m t)$ has lines of the amplitudes $\lvert J_k(\beta) \rvert$ at $f_c \pm kf_m$ | [5](05-modulation.md) | `figures/fm-lines.svg` | `src/modulation.c#fm_signal` | `tests/test_modulation.c#test_fm_lines` |
+| S12 | The band $2(\beta + 1)f_m$ holds at least 98 % of the power of an FM signal for $\beta = 1, 2, \dots, 20$ | [5](05-modulation.md) | `figures/fm-carson.svg` | `src/modulation.c#occupied_bandwidth` | `tests/test_modulation.c#test_fm_carson` |
+| S13 | Square $M$-QAM with the mean energy 1 has neighbours $\sqrt{6/(M - 1)}$ apart; the nearest point is the most likely symbol | [6](06-qam-noise.md) | `figures/qam-constellation.svg` | `src/qam.c#qam_point`, `src/qam.c#qam_decide` | `tests/test_qam.c#test_qam_constellation`, `tests/test_qam.c#test_qam_refusals` |
+| S14 | In Gaussian noise $P_s = 1 - (1 - p)^2$ with $p = 2(1 - 1/\sqrt M)\,Q(\sqrt{3E_s/((M - 1)N_0)})$ | [6](06-qam-noise.md) | `figures/qam-error-rate.svg` | `src/qam.c#qam_simulate` | `tests/test_qam.c#test_qam_symbol_errors`, `tests/test_qam.c#test_qam_gray_code` |
 
 ## Checks and tolerances
 
@@ -56,6 +73,20 @@ For the sampled tones the test signal is sampled at $f_s = 1024$ Hz with $n = 10
 | `test_iir_stable` | the 576 sections of orders 1 to 16: poles inside the unit circle | exact |
 | `test_iir_runs` | orders 1 to 8, 40000 samples of a sine at the cutoff on a constant: the amplitude of the output against $1/\sqrt 2$, its mean against 1 | 10⁻⁹ |
 | `test_iir_refusals` | bad orders, frequencies, sampling rates and lengths | exact |
+| `test_window_sidelobes` | four windows of 1024 samples, 64 points per bin over 40 bins: the highest sidelobe against the transform of a long window and against Harris's table; the transform at the whole bins | 0.05 dB; 1 dB; 10⁻¹² |
+| `test_window_fall_off` | the levels at 16.5 and 32.5 bins: the slope against −6, −18, −6, −18 dB per octave | 0.5 dB per octave |
+| `test_window_widths` | the noise bandwidth against the closed form and the table; the 6 dB width against the transform of a long window | 10⁻¹²; 0.01 bin; 0.01 bin |
+| `test_window_weak_tone` | a tone 60 dB below another, 20 bins away: its reading with the Hann and Blackman windows, and with the rectangular one | 10 %; more than 10 times too high |
+| `test_window_resolution` | two equal tones 10 % closer and 10 % further apart than the 6 dB width, four windows: the reading half way between against 1 | above; below |
+| `test_window_refusals` | empty windows, unknown kinds, windows of sum 0; the four samples of the shortest Hann window | exact |
+| `test_am_lines` | $f_c = 2048$ Hz, $f_m = 40$ Hz, 8192 samples in 1 s, $m = 0.3, 0.8, 1$: the amplitude in every bin; the share of the side lines; the band with all but $10^{-9}$ of the power | 10⁻¹⁰; 10⁻¹⁰; exact |
+| `test_fm_lines` | the same frequencies, $\beta = 0.1, 0.5, 1, 2.4048\ldots, 5, 10$: the amplitude in every bin against the Bessel integrals; the carrier at the zero of $J_0$ | 10⁻¹⁰; 10⁻¹⁰ |
+| `test_fm_carson` | $\beta = 1, \dots, 20$: the 98 % band against that of the Bessel functions and against Carson's; the share inside Carson's band against the Bessel sum and 0.98 | exact; at most; 10⁻¹⁰; at least |
+| `test_modulation_refusals` | signals that would alias, bad depths, indices, frequencies, lengths and shares | exact |
+| `test_qam_constellation` | $M = 4, 16, 64, 256, 1024$: mean energy and least distance; the decision for every point moved by $0.499\,d$ on both carriers | 10⁻¹²; 10⁻¹²; exact |
+| `test_qam_symbol_errors` | 4-, 16-, 64-QAM at five ratios $E_s/N_0$, $10^6$ symbols each, fixed seeds: the count of symbol errors against a binomial count with the rate $P_s$; the sum of the 15 squared deviations | 3.29 standard deviations (99.9 %); 37.7 (99.9 %) |
+| `test_qam_gray_code` | all 140 pairs of neighbours differ in one bit; bit errors over symbol errors for 16-QAM at $d/2\sigma = 3$ | exact; 1.01 |
+| `test_qam_refusals` | the same seed gives the same counts; unsupported sizes, symbols, ratios and lengths | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
