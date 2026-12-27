@@ -14,6 +14,7 @@ Why the models are correct, from the repository alone: every law and formula the
 3. [IIR filters by the bilinear transform](03-iir-bilinear.md) — a Butterworth filter moved from analog to sampled, and the pre-warping that keeps its cutoff in place
 4. [Spectral analysis with windows](04-spectral-windows.md) — which tones a finite record hides, and which it merges
 5. [Amplitude and frequency modulation](05-modulation.md) — the lines beside the carrier, and how wide a band they fill
+6. [QAM over a noisy channel](06-qam-noise.md) — how often noise turns one symbol into another
 
 ## How the pieces depend on each other
 
@@ -30,6 +31,7 @@ flowchart TD
     S03 --> S10["S10 AM: lines at f_c - f_m and f_c + f_m"]
     S03 --> S11["S11 FM: lines with the amplitudes of the Bessel functions"]
     S11 --> S12["S12 Carson: 2 (beta + 1) f_m holds 98 % of the power"]
+    S13["S13 square constellation: neighbours sqrt(6 / (M - 1)) apart, Gray code"] --> S14["S14 symbol error rate against Es / N0"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -48,6 +50,8 @@ flowchart TD
 | S10 | $(1 + m\cos 2\pi f_m t)\cos 2\pi f_c t$ has the carrier and two lines of the amplitude $m/2$ at $f_c \pm f_m$, which hold $m^2/(2 + m^2)$ of the power | [5](05-modulation.md) | `figures/am-lines.svg` | `src/modulation.c#am_signal` | `tests/test_modulation.c#test_am_lines`, `tests/test_modulation.c#test_modulation_refusals` |
 | S11 | $\cos(2\pi f_c t + \beta\sin 2\pi f_m t)$ has lines of the amplitudes $\lvert J_k(\beta) \rvert$ at $f_c \pm kf_m$ | [5](05-modulation.md) | `figures/fm-lines.svg` | `src/modulation.c#fm_signal` | `tests/test_modulation.c#test_fm_lines` |
 | S12 | The band $2(\beta + 1)f_m$ holds at least 98 % of the power of an FM signal for $\beta = 1, 2, \dots, 20$ | [5](05-modulation.md) | `figures/fm-carson.svg` | `src/modulation.c#occupied_bandwidth` | `tests/test_modulation.c#test_fm_carson` |
+| S13 | Square $M$-QAM with the mean energy 1 has neighbours $\sqrt{6/(M - 1)}$ apart; the nearest point is the most likely symbol | [6](06-qam-noise.md) | `figures/qam-constellation.svg` | `src/qam.c#qam_point`, `src/qam.c#qam_decide` | `tests/test_qam.c#test_qam_constellation`, `tests/test_qam.c#test_qam_refusals` |
+| S14 | In Gaussian noise $P_s = 1 - (1 - p)^2$ with $p = 2(1 - 1/\sqrt M)\,Q(\sqrt{3E_s/((M - 1)N_0)})$ | [6](06-qam-noise.md) | `figures/qam-error-rate.svg` | `src/qam.c#qam_simulate` | `tests/test_qam.c#test_qam_symbol_errors`, `tests/test_qam.c#test_qam_gray_code` |
 
 ## Checks and tolerances
 
@@ -79,6 +83,10 @@ For the sampled tones the test signal is sampled at $f_s = 1024$ Hz with $n = 10
 | `test_fm_lines` | the same frequencies, $\beta = 0.1, 0.5, 1, 2.4048\ldots, 5, 10$: the amplitude in every bin against the Bessel integrals; the carrier at the zero of $J_0$ | 10⁻¹⁰; 10⁻¹⁰ |
 | `test_fm_carson` | $\beta = 1, \dots, 20$: the 98 % band against that of the Bessel functions and against Carson's; the share inside Carson's band against the Bessel sum and 0.98 | exact; at most; 10⁻¹⁰; at least |
 | `test_modulation_refusals` | signals that would alias, bad depths, indices, frequencies, lengths and shares | exact |
+| `test_qam_constellation` | $M = 4, 16, 64, 256, 1024$: mean energy and least distance; the decision for every point moved by $0.499\,d$ on both carriers | 10⁻¹²; 10⁻¹²; exact |
+| `test_qam_symbol_errors` | 4-, 16-, 64-QAM at five ratios $E_s/N_0$, $10^6$ symbols each, fixed seeds: the count of symbol errors against a binomial count with the rate $P_s$; the sum of the 15 squared deviations | 3.29 standard deviations (99.9 %); 37.7 (99.9 %) |
+| `test_qam_gray_code` | all 140 pairs of neighbours differ in one bit; bit errors over symbol errors for 16-QAM at $d/2\sigma = 3$ | exact; 1.01 |
+| `test_qam_refusals` | the same seed gives the same counts; unsupported sizes, symbols, ratios and lengths | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

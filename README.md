@@ -81,6 +81,18 @@ The sidelobes are within 0.001 dB of the transform of a long window (tolerance 0
 | FM, six modulation indices: amplitudes $\lvert J_k(\beta) \rvert$ | within $1.4 \times 10^{-15}$ | $1 \times 10^{-10}$ |
 | Power inside Carson's band $2(\beta + 1)f_m$, $\beta = 1, 2, \dots, 20$ | 99.9 % down to 98.7 % | at least 98 % |
 
+### QAM over a noisy channel
+
+`qam_simulate` sends random symbols of a square constellation through Gaussian noise and counts symbol and bit errors ([src/qam.c](src/qam.c), theory in [docs/theory/06-qam-noise.md](docs/theory/06-qam-noise.md)).
+
+![Symbol error rate of 4-, 16- and 64-QAM against Es/N0](docs/theory/figures/qam-error-rate.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Symbol errors of 4-, 16- and 64-QAM at five ratios $E_s / N_0$, $10^6$ symbols each, against $1 - (1 - p)^2$ | all 15 within 2.74 standard deviations | 3.29 (99.9 % interval) |
+| Sum of the 15 squared deviations | 20.9 | 37.7 (99.9 % point of $\chi^2$) |
+| Neighbours that differ in one bit | 140 of 140 | all |
+
 ## Running
 
 ```sh
@@ -95,7 +107,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Signal processing and communications: Sampling theorem and aliasing, FIR filter design by windowing, IIR filters by the bilinear transform, Spectral analysis with windows, Amplitude and frequency modulation, QAM over a noisy channel, Shannon channel capacity, Hamming codes, Matched filter detection.
+Signal processing and communications: Shannon channel capacity, Hamming codes, Matched filter detection.
 
 ## License
 
